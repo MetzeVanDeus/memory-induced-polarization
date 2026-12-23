@@ -6,6 +6,10 @@ Metehan Eşel. Version 1.0.0, 23 December 2026. [doi:10.5281/zenodo.25553139](ht
 
 **Unreviewed research preprint**, made with substantial AI assistance (see [PROVENANCE.md](PROVENANCE.md)). To our knowledge no human mathematician has checked the proofs yet. Independent verification is invited.
 
+**[Try the interactive simulation](https://metzevandeus.github.io/memory-induced-polarization/)**
+
+Change the pulse order, duration and coupling to see how the spin responds.
+
 - Paper: [PDF](paper/memory-induced-polarization.pdf) · [LaTeX source](paper/main.tex)
 - Web edition: [HTML](paper/memory-induced-polarization.html), one self-contained file. GitHub shows its source, so download it and open it in a browser.
 
