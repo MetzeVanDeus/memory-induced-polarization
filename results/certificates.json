@@ -1,0 +1,86 @@
+{
+ "environment": {
+  "python": "3.12.3",
+  "numpy": "2.1.3",
+  "scipy": "1.14.1",
+  "numba": "0.61.0",
+  "python-flint": "0.7.0"
+ },
+ "certificates": {
+  "witness_25": {
+   "claim": "ell=0.2, P=25: S(pi/2) < 0, so (+,-,-,+) repeated defeats the lead",
+   "proved": true,
+   "detail": "[-6.48240e-5 +/- 1.08e-11]"
+  },
+  "witness_28": {
+   "claim": "ell=0.2, P=28: S(pi/2) < 0, so (+,-,-,+) repeated defeats the lead",
+   "proved": true,
+   "detail": "[-7.99258e-5 +/- 3.56e-11]"
+  },
+  "witness_20": {
+   "claim": "ell=0.39, P=20: S(pi) < 0, so alternating orientations defeat the lead",
+   "proved": true,
+   "detail": "[-0.00943261 +/- 3.97e-9]"
+  },
+  "all_orders_40": {
+   "claim": "ell=0.2, P=40: S(theta) > 0 for every theta",
+   "proved": true,
+   "detail": null
+  },
+  "all_orders_45": {
+   "claim": "ell=0.2, P=45: S(theta) > 0 for every theta",
+   "proved": true,
+   "detail": null
+  },
+  "all_orders_50": {
+   "claim": "ell=0.2, P=50: S(theta) > 0 for every theta",
+   "proved": true,
+   "detail": null
+  },
+  "window_low": {
+   "claim": "ell=0.2: S > 0 for every theta and every P in [1, 23.5] (subintervals)",
+   "proved": true,
+   "detail": 3793
+  },
+  "window_fail": {
+   "claim": "ell=0.2: S(pi/2) < 0 for every P in [24.5, 29.1] (subintervals)",
+   "proved": true,
+   "detail": 3302
+  },
+  "window_recovered": {
+   "claim": "ell=0.2: S > 0 for every theta and every P in [39.1, 64.7] (subintervals)",
+   "proved": true,
+   "detail": 5526
+  },
+  "fail_again": {
+   "claim": "ell=0.2, P=65: S(pi) < 0, so alternating orientations defeat the lead",
+   "proved": true,
+   "detail": "[-0.000588117 +/- 1.37e-10]"
+  },
+  "lower_bound": {
+   "claim": "Phi_22(u^2) + 0.33 B(Tu) < 4/3 for every u in [0,1] (subintervals)",
+   "proved": true,
+   "detail": 102
+  },
+  "upper_bound": {
+   "claim": "Psi(29, 3.86) < 0",
+   "proved": true,
+   "detail": "[-0.522919 +/- 1.08e-7]"
+  },
+  "upper_slope": {
+   "claim": "3.86 (1 + cos 3.86) + 6 sin 3.86 < 0",
+   "proved": true,
+   "detail": "[-2.99514 +/- 1.09e-6]"
+  },
+  "square_candidate": {
+   "claim": "Psi(28.834, 3.87) < 0, so P* < 28.834",
+   "proved": true,
+   "detail": "[-0.000548698 +/- 3.37e-10]"
+  },
+  "square_candidate_slope": {
+   "claim": "the same slope condition at alpha = 3.87",
+   "proved": true,
+   "detail": "[-3.01202 +/- 3.49e-6]"
+  }
+ }
+}

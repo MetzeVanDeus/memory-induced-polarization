@@ -1,0 +1,9 @@
+* text=auto eol=lf
+*.pdf binary
+# generated files, kept byte-identical to the archived release
+*.svg -text
+*.html -text
+*.png binary
+*.npy binary
+# hashes in audit/original/MANIFEST.md must stay valid
+audit/original/** -text

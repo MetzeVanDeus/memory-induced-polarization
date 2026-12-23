@@ -1,0 +1,648 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=27mm]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{graphicx,booktabs}
+\usepackage[hidelinks]{hyperref}
+\graphicspath{{../figures/}}
+\allowdisplaybreaks
+\emergencystretch=2em
+
+\newtheorem{theorem}{Theorem}
+\renewcommand{\thetheorem}{\Alph{theorem}}
+\newtheorem{lemma}{Lemma}
+\newtheorem{proposition}[lemma]{Proposition}
+\theoremstyle{definition}
+\newtheorem{definition}[lemma]{Definition}
+
+\newcommand{\Real}{\operatorname{Re}}
+\newcommand{\Imag}{\operatorname{Im}}
+\newcommand{\sinc}{\operatorname{sinc}}
+\newcommand{\Smin}{S_{\min}}
+
+\hypersetup{pdftitle={Memory-Induced Polarization Under Balanced Forcing},pdfauthor={Metehan Eşel}}
+
+\title{Memory-Induced Polarization Under Balanced Forcing\\[4pt]
+\large Order dependence and a short-block threshold for a spin with exponential memory}
+\author{Metehan Eşel}
+\date{Version 1.0.0, 23 December 2026\\[2pt]
+\normalsize \href{https://doi.org/10.5281/zenodo.25553139}{doi:10.5281/zenodo.25553139}\\[2pt]
+Unreviewed research preprint, AI-assisted. Independent verification is invited.}
+
+\let\bibitemplain\bibitem
+\renewcommand{\bibitem}{\setlength{\itemsep}{0pt}\setlength{\parsep}{0pt}\bibitemplain}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+A unit vector in three dimensions (a spin) precesses about an exponentially fading average of its own past, its memory, and about a weak field along a fixed axis. The field arrives in blocks. Each block contains one positive and one negative pulse of equal size and length, so its total is exactly zero. Only the order of the two pulses, the orientation of the block, is free. If the memory had no lag, such a field would leave the component of the spin along the axis unchanged after every block. With a lag it does not, and for weak pulses the outcome is governed by an explicit quadratic form in the orientations. Let $q$ be the strength of the coupling to the memory. We prove two results for a spin that starts in equilibrium with its memory and has a fixed positive component along the axis. First, if $0<q^2\le3$, then for every pulse length and every sequence of orientations, sufficiently weak pulses drive the spin to the axis on the side where it started. Second, in the limit of short pulses there is exactly one critical value $P_*$ of $q^2$, and $21<P_*<29$. Below it every sequence of orientations has this effect. Above it some periodic sequence instead wears the initial component down to any prescribed level, while independent random orientations still preserve it with probability tending to one. The second result is a limit statement and does not describe a fixed pulse length. For pulses lasting one fifth of the memory time we show, with rigorous interval arithmetic, that the guarantee is lost near $q^2=25$, holds again from $39.1$ to $64.7$, and fails again at $65$. Direct integration of the equations of motion agrees with the predicted rates and times. The model is known from the theory of coloured noise in magnetism. We make no claim of priority for the results.
+\end{abstract}
+
+\section{Introduction}
+
+\subsection{The system}
+Let $n(\tau)$ be a unit vector in $\mathbb R^3$, which we call the \emph{spin}. Its \emph{memory} $m(\tau)$ is an average of its past with exponentially fading weights. The spin precesses about its memory and about a field $b(\tau)$ along the fixed axis $\hat z$:
+\begin{equation}\label{eq:model}
+n'=-(q\,m+b\,\hat z)\times n,\qquad m'=n-m,\qquad m(0)=n(0).
+\end{equation}
+Time is measured in units of the memory time, so all quantities are dimensionless. The number $q>0$ is the strength of the coupling to the memory. The condition $m(0)=n(0)$ says that the memory is \emph{prepared}: before the field is switched on, the spin and its memory are at rest together.
+
+Write $z=n\cdot\hat z\in(-1,1)$ and
+\begin{equation}\label{eq:logodds}
+L=\ln\frac{1+z}{1-z},\qquad z=\tanh\frac L2 .
+\end{equation}
+If one reads $(1\pm z)/2$ as the weights of two alternatives, then $L$ is their log-odds. A weight split of $60/40$ is $L=\ln1.5\approx0.41$, and $99/1$ is $L=\ln99\approx4.60$. By symmetry we take the \emph{initial lead} $L(0)$ to be positive. It is a fixed finite number, not a quantity that shrinks with the field.
+
+\subsection{Balanced blocks}
+Fix a \emph{pulse duration} $\ell>0$ and an \emph{amplitude} $\delta\in(0,1)$. Block number $j=0,1,2,\dots$ occupies the time interval $[2j\ell,2(j+1)\ell)$. It contains two pulses of length $\ell$, with $b=s_j\delta$ in the first and $b=-s_j\delta$ in the second. The sign $s_j=\pm1$ is the \emph{orientation} of the block. A \emph{word} is a finite sequence of orientations. Three durations should be kept apart: a pulse lasts $\ell$, a block lasts $2\ell$, and a repeated word of $k$ orientations has period $2k\ell$.
+
+Figure~\ref{fig:pulses} shows two examples, which return in Sections~\ref{sec:fixed} and~\ref{sec:numerics}. The two fields contain the same number of pulses of each sign, and each block sums to zero in both. They differ only in the order inside the second and third block.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.86\textwidth]{fig1_pulses}
+\caption{Two periodic fields made of the same balanced blocks. Dotted lines separate blocks. For $q^2=25$, $\ell=0.2$ and weak pulses, the first field drives an initial lead towards the axis $+\hat z$, and the second field wears it away.}
+\label{fig:pulses}
+\end{figure}
+
+If the memory had no lag, $m=n$, the term $q\,m\times n$ would vanish and $z$ would be exactly constant. Every effect below comes from the lag.
+
+\subsection{Results}
+We need precise words for the two possible outcomes.
+
+\begin{definition}\label{def:outcome}
+A sequence of orientations \emph{protects} the lead if $L(\tau)\to+\infty$ as $\tau\to\infty$, that is, if $n\to\hat z$. It \emph{defeats the lead down to $\epsilon$} if there is a time after which $|L(\tau)|\le2\epsilon$ holds permanently.
+\end{definition}
+
+Defeat means that the lead is worn away to a prescribed small level and does not come back. It does not mean that $L$ settles on the other side, and it does not mean that $L$ tends to zero at fixed amplitude.
+
+Throughout, $P=q^2$ and $N=1+P$.
+
+\begin{theorem}[every order, every pulse length]\label{thm:A}
+Let $0<P\le3$, $\ell>0$ and $L(0)>0$. There is a $\delta_0=\delta_0(q,\ell,L(0))>0$, computable from \eqref{eq:delta0}, such that for every $\delta\in(0,\delta_0]$ every sequence of orientations protects the lead. The sequence may be chosen adaptively. The range $P\le3$ cannot be enlarged if the statement is to hold for all $\ell$.
+\end{theorem}
+
+\begin{theorem}[threshold in the short-block limit]\label{thm:B}
+There is a number $P_*$ with $21<P_*<29$ such that the following holds.
+\begin{enumerate}
+\item[(i)] For every $P\in(0,P_*)$ there is an $\ell_0(P)>0$ such that for every $\ell\in(0,\ell_0(P)]$ and every $L(0)>0$ there is a $\delta_0>0$ such that for every $\delta\in(0,\delta_0]$ every sequence of orientations protects the lead.
+\item[(ii)] For every $P>P_*$ there is an $\ell_0(P)>0$ such that for every $\ell\in(0,\ell_0(P)]$ there is one periodic sequence of orientations with this property: for every $\epsilon>0$ there is a $\delta_0>0$ such that for every $\delta\in(0,\delta_0]$ and every $L(0)>\epsilon$ it defeats the lead down to $\epsilon$.
+\item[(iii)] For every $P>0$ there is an $\ell_1(P)>0$ such that for every $\ell\in(0,\ell_1(P)]$ and every $L(0)>0$ there are $c,\delta_1>0$ such that for every $\delta\in(0,\delta_1]$ independent fair random orientations protect the lead with probability at least $1-e^{-c/\delta^2}$.
+\end{enumerate}
+\end{theorem}
+
+Parts (i) and (ii) determine $P_*$ uniquely. The order of choices matters. The coupling is fixed first, then $\ell$ is taken small depending on the coupling, then $\delta$ is taken small depending on both. No explicit $\ell_0(P)$ is known to us, and $\ell_0(P)$ may shrink to zero as $P\to P_*$. Nothing is claimed at $P=P_*$.
+
+Theorem~\ref{thm:B} is therefore not a phase boundary at fixed $\ell$. At fixed $\ell$ the set of couplings for which every order protects the lead need not be an interval.
+
+\begin{proposition}[fixed pulse duration, computer-assisted]\label{prop:fixed}
+Let $\ell=1/5$, and let $\delta$ be sufficiently small depending on $P$, $L(0)$ and $\epsilon$.
+\begin{enumerate}
+\item[(a)] Every sequence protects the lead for every $P\in(0,23.5]$ and every $P\in[39.1,64.7]$.
+\item[(b)] The repeated word $(+,-,-,+)$ defeats the lead down to $\epsilon$ for every $P\in[24.5,29.1]$.
+\item[(c)] The repeated word $(+,-)$ defeats the lead down to $\epsilon$ for $P=65$.
+\end{enumerate}
+For $\ell=0.39$ and $P=20$ the repeated word $(+,-)$ also defeats the lead down to $\epsilon$.
+\end{proposition}
+
+So at $\ell=1/5$ an increase of $P$ from $25$ to $40$ restores the guarantee, and at $\ell=0.39$ the guarantee already fails below $21$. Both facts are compatible with Theorem~\ref{thm:B}, because $\ell_0(P)$ is smaller than these pulse lengths at the couplings concerned.
+
+\subsection{Method in brief}
+An exact change of variables turns \eqref{eq:model} into an equation for a corrected log-odds $M$ whose average drift is of second order in $\delta$. Over a word $s$ the drift is $\delta^2\tanh(L/2)\,Q(s)$ up to a uniformly bounded multiple of $\delta^2$, where $Q$ is a quadratic form (Section~\ref{sec:windows}). Because the entries of $s$ are signs, $Q$ is an average of an explicit function $S(\theta)$ against a probability measure (Section~\ref{sec:order}). Theorem~\ref{thm:A} is the positivity of $S$. Theorem~\ref{thm:B} is a study of the worst average of $S$ over all sign sequences as $\ell\to0$ (Sections~\ref{sec:short} and~\ref{sec:threshold}).
+
+\section{Relation to known work}\label{sec:known}
+
+\textbf{The model.} Atxitia et al.~\cite[Eq.~(3), p.~2 of the arXiv version]{Atxitia2009} study $\dot s=\gamma\,s\times(H+\eta)$, $\dot\eta=-(\eta-\chi s)/\tau_c+R$ with white noise $R$, under the name Landau--Lifshitz--Miyazaki--Seki equations, after~\cite{MiyazakiSeki1998}. With $R=0$, $H=H\hat z$, time in units of $\tau_c$, $m=\eta/\chi$, $q=\gamma\chi\tau_c$ and $b=\gamma\tau_cH$ this is exactly \eqref{eq:model}. Their relation $\alpha=\gamma\chi\tau_c$ identifies our $q$ with the Landau--Lifshitz damping constant that appears when the memory is short. The model is therefore not new. Imamura et al.~\cite{Imamura2022} analyse the same equations without noise in a constant axial field, to first order in the damping. Their memory integral starts in the infinite past. The prepared initial condition in \eqref{eq:model} is a separate assumption, and our theorems depend on it.
+
+\textbf{Drift under a zero-mean axial field.} A slow drift of the polar angle, of second order in a field that averages to zero along the measured axis, is known for spins beyond the memoryless equation. Winter et al.~\cite[Eq.~(7), p.~3 of the arXiv version]{Winter2022} derive it for a spin with inertia and a sinusoidal field. Their rate is proportional to $\sin2\vartheta$ in the polar angle $\vartheta$, which in our variable is the same dependence $z(1-z^2)$ as here. Their equation of motion is local in time, their frequency weight is a single resonance line, and their drift points to the equator, so the spin loses its axial component. In our model the direction of the drift depends on $q$ and on the frequency content of the field through the sign of the kernel $K$ in \eqref{eq:kernel}. The effect as such should not be regarded as new.
+
+\textbf{The techniques.} Averaging a weakly forced system to second order is standard, and $K$ is the type of response function it produces. That a quadratic form is nonnegative when $K\ge0$ is an immediate consequence of Parseval's identity. What Theorem~\ref{thm:A} needs in addition is a strictly positive margin for all words at once and an error bound that does not grow with time. Toeplitz quadratic forms over sign sequences are energies of one-dimensional Ising chains. Giuliani, Lebowitz and Lieb~\cite{GiulianiLebowitzLieb2006} prove that periodic blocks of equal size are ground states for certain such chains. Their proof relies on reflection positivity of the long-range interaction, and they describe more general conditions as an open problem (p.~11 of the arXiv version). The interaction in \eqref{eq:pairs} is an exponentially damped oscillation that in general changes sign with distance, so that positivity is not available here. For signals $\pm1$ on a line, which is the setting of \eqref{eq:V}, the same authors prove the analogous result~\cite[Theorems~1 and~2]{GiulianiLebowitzLieb2009} for completely monotone interactions and, if switching is costly enough, for finite-range perturbations of them. An oscillation that persists at all distances is not of this form.
+
+After a constant is added to $\Phi_N$, the supremum \eqref{eq:V} becomes the largest output power of a linear filter whose input has bounded amplitude. Honig and Steiglitz~\cite{HonigSteiglitz1992} study this kind of problem for inputs of finite duration, including filters with two poles. They derive a condition that a best input must satisfy, compute local optima, and report that the global problem appears to be intractable. In discrete time they note that solutions of their condition need not be periodic. We know of no theorem that settles the optimality of square waves for $\Phi_N$.
+
+\textbf{The sign constraint.} Lemma~\ref{lem:sign} is the classical bound for three correlated signs at equal delays. In physics it is known through the inequalities of Leggett and Garg~\cite{LeggettGarg1985}; see~\cite[Eq.~(1), p.~2 of the arXiv version]{EmaryLambertNori2014} for the form with three times. The general question of which functions are correlations of sign sequences goes back to McMillan~\cite{McMillan1955} and Shepp and has no known practical solution; see~\cite{LachiezeRey2013}, p.~2.
+
+\textbf{What we have not established.} We have not found the forms \eqref{eq:pairs} and \eqref{eq:symbol} or the bracket for $P_*$ in the sources we consulted, but our search was limited. We make no claim that any result here is the first of its kind.
+
+\section{Exact variables}\label{sec:exact}
+
+Let $d=1-iq$, so $|d|^2=N$. Let $\zeta=n-m$ be the lag, let $e_\theta,e_\phi$ be the polar and azimuthal unit vectors at $n$, and let $\rho=\sqrt{1-z^2}$. Define
+\begin{equation}\label{eq:hw}
+w=\zeta\cdot n,\qquad h=\frac{\zeta\cdot e_\theta-i\,\zeta\cdot e_\phi}{i\rho},\qquad F=b+iqh .
+\end{equation}
+
+\begin{lemma}[moving frame]\label{lem:frame}
+As long as $|z|<1$, equation \eqref{eq:model} implies, exactly,
+\begin{equation}\label{eq:frame}
+L'=2q\Real h,\qquad h'=-dh+b-wF-iz\,hF,\qquad w'=-w+(1-z^2)\,b\Real h .
+\end{equation}
+For $M=L+2q\Real(h/d)$ and $g=2q/N$,
+\begin{equation}\label{eq:M}
+M'=g\,b-2q\Real\frac{wF+iz\,hF}{d}.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Since $m=n-\zeta$, \eqref{eq:model} gives $n'=q\,\zeta\times n-b\,\hat z\times n$ and $\zeta'=n'-\zeta$. In the frame $(n,e_\theta,e_\phi)$ one has $\zeta\times n=(\zeta\cdot e_\phi)e_\theta-(\zeta\cdot e_\theta)e_\phi$ and $\hat z\times n=\rho e_\phi$. The $\hat z$ component gives $z'=-q\rho\,\zeta\cdot e_\phi=q\rho^2\Real h$, and $L'=2z'/\rho^2$. The other two equations follow by differentiating \eqref{eq:hw} and inserting the rotation of the frame, $e_\theta'=-\vartheta'n+\varphi'z\,e_\phi$ and $e_\phi'=-\varphi'(\rho n+z e_\theta)$, where $\vartheta$ and $\varphi$ are the polar angles of $n$. This is a finite computation, and the accompanying code verifies all three identities symbolically. For \eqref{eq:M}, divide the second equation by $d$, multiply by $2q$, take real parts, add $L'$ and use $\Real(1/d)=1/N$.
+\end{proof}
+
+\begin{lemma}[box]\label{lem:box}
+If $4q\delta+2\delta^2\le1$, then $|h|\le2\delta$ and $|w|\le2\delta^2$ for all time. In particular $L$ stays finite, so the spin never reaches the axis in finite time.
+\end{lemma}
+
+\begin{proof}
+At time zero $h=w=0$. In $h'$ the terms $iqh$, $-iqwh$ and $-izbh$ are imaginary multiples of $h$ and do not change $|h|$. What remains is $-h+b(1-w)+qzh^2$. On $|h|=2\delta$, $|w|\le2\delta^2$ the derivative of $|h|$ is at most
+\[
+-2\delta+\delta(1+2\delta^2)+4q\delta^2=\delta(4q\delta+2\delta^2-1)\le0 .
+\]
+On $|w|=2\delta^2$, $|h|\le2\delta$ the derivative of $|w|$ is at most $-2\delta^2+\delta\cdot2\delta=0$. By Nagumo's theorem the closed box is invariant. Finally $|L'|\le4q\delta$, so $|L|$ cannot become infinite in finite time, and the assumption $|z|<1$ in Lemma~\ref{lem:frame} is never violated.
+\end{proof}
+
+With $\beta=1+2q$ the box gives $|F|\le\beta\delta$, and since $2q/|d|\le2$ it gives $|M-L|\le4\delta$.
+
+\section{From one window to the outcome}\label{sec:windows}
+
+A \emph{window} is a run of $k$ consecutive blocks. Its length is $H=2k\ell$. Let $f$ be the field of the window divided by $\delta$, with time measured from the start of the window and $f=0$ after its end. Let $\eta'+d\eta=f$ with $\eta(0)=0$, and define
+\begin{equation}\label{eq:Q}
+Q=2q\Imag\Big[\frac1d\int_0^\infty\eta(t)^2\,dt\Big].
+\end{equation}
+$Q$ depends only on $q$, $\ell$ and the word of the window.
+
+\begin{lemma}[one window]\label{lem:window}
+Assume $4q\delta+2\delta^2\le1$ and put $u=\delta H$. If $u(22\beta+\ell)\le3$, then over a window that starts at $z=z_1$,
+\begin{equation}\label{eq:window}
+\big|\Delta M-\delta^2z_1Q\big|\le9\beta\delta^2 .
+\end{equation}
+\end{lemma}
+The proof is in Appendix~\ref{app:window}. The point is that the error bound does not depend on the number of blocks, so long windows make it relatively small.
+
+The next estimate controls what happens when a word is repeated. For a word $w$ of length $k$ let $w^R$ be its $R$-fold repetition. Let
+\begin{equation}\label{eq:crossbound}
+x=e^{-d\ell},\qquad J=\frac{2q\,|1-x|^4}{N^2\,(1-e^{-2\ell})^2}.
+\end{equation}
+
+\begin{lemma}[repetition]\label{lem:repeat}
+The limit $\bar Q(w)=\lim_{R\to\infty}Q(w^R)/R$ exists, and $|Q(w^R)-R\,\bar Q(w)|\le J$ for all $R\ge1$. Moreover, if a word $v$ is the concatenation of two words $v_1,v_2$, then $|Q(v)-Q(v_1)-Q(v_2)|\le J$.
+\end{lemma}
+
+\begin{proof}
+By \eqref{eq:pairs} below, $Q$ of a word is a sum of equal contributions of single blocks and of interactions of pairs of blocks. A pair at distance $r\ge1$ contributes at most $C_0e^{-2\ell(r-1)}$ in absolute value, with $C_0=2q|1-x|^4/N^2$. At a given boundary between blocks, at most $r$ pairs at distance $r$ have one block on each side. The total interaction across one boundary is therefore at most
+\[
+C_0\sum_{r\ge1}r\,e^{-2\ell(r-1)}=\frac{C_0}{(1-e^{-2\ell})^2}=J .
+\]
+This proves the last statement. For the first, continue the periodic sequence to all negative times and attribute each pair to its later block. Each period then receives the same amount $\bar Q(w)$. The word $w^R$ lacks exactly the pairs whose earlier block precedes its start, and these contribute at most $J$. Divide by $R$ to obtain the limit.
+\end{proof}
+
+\begin{lemma}[from windows to outcomes]\label{lem:outcome}
+Fix $q$ and $\ell$.
+\begin{enumerate}
+\item[(i)] Suppose there is a $c>0$ such that $Q\ge ck$ for every word of every length $k$. Then every sequence of orientations, adaptive or not, protects the lead whenever $4q\delta+2\delta^2\le1$ and
+\begin{equation}\label{eq:delta0}
+\delta\le\min\Big\{\frac{3}{2k\ell(22\beta+\ell)},\ \frac{L(0)}8\Big\},\qquad k=\Big\lceil\frac{12\beta}{c\,\tanh(L(0)/4)}\Big\rceil .
+\end{equation}
+\item[(ii)] Suppose a word $w$ has $\bar Q(w)<0$. Then for every $\epsilon>0$ there is a $\delta_0(q,\ell,w,\epsilon)>0$ such that for all $\delta\in(0,\delta_0]$ and all $L(0)>\epsilon$ the periodic repetition of $w$ defeats the lead down to $\epsilon$. The word $w$ is the same for all $\epsilon$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(i) The memory is prepared, so $M(0)=L(0)$. Divide time into windows of $k$ blocks. If $M\ge L(0)$ at the start of a window, then $L\ge L(0)-4\delta\ge L(0)/2$ there, so $z_1\ge\tanh(L(0)/4)$ and $z_1Q\ge12\beta$. The first bound in \eqref{eq:delta0} is the condition of Lemma~\ref{lem:window}, so $\Delta M\ge3\beta\delta^2$. By induction $M\to\infty$ along window ends. Inside a window $M$ varies by a bounded amount, so $M\to\infty$ and $L\to\infty$. An adaptive choice only selects, in each window, one of the words already covered.
+
+(ii) Let $w$ have $k$ blocks. Given $\epsilon$, choose $R$ so large that
+\begin{equation}\label{eq:R}
+R\,|\bar Q(w)|\ \ge\ J+\frac{12\beta}{\tanh(\epsilon/2)} .
+\end{equation}
+By Lemma~\ref{lem:repeat}, $Q(w^R)\le R\bar Q(w)+J\le-12\beta/\tanh(\epsilon/2)$. The periodic sequence is a succession of windows with this same word $w^R$. Only the grouping depends on $\epsilon$, not the sequence. Now let $\delta$ be small enough for Lemma~\ref{lem:window} with $H=2Rk\ell$. At a window start with $L>\epsilon$ we have $z_1>\tanh(\epsilon/2)$, hence $\Delta M\le(-12\beta+9\beta)\delta^2=-3\beta\delta^2$. At a window start with $L<-\epsilon$ the same argument gives $\Delta M\ge3\beta\delta^2$. In every window $|\Delta M|\le C\delta^2$ with $C=|Q(w^R)|+9\beta$, and $|M-L|\le4\delta$ always.
+
+As long as $L>\epsilon$ at window starts, $M$ falls by at least a fixed amount per window, so after finitely many windows some window starts with $L\le\epsilon$. For small $\delta$ the first such start has $L\ge-\epsilon$, because $L$ changes by at most $8\delta+C\delta^2$ per window. From then on $|M|\le\epsilon+4\delta+C\delta^2$ at every window start. Indeed, if $|L|\le\epsilon$ at a start, this bound holds at the next one. If $L>\epsilon$, then $M$ decreases during the window and stays positive for small $\delta$, and the case $L<-\epsilon$ is symmetric. Inside a window $M$ differs from its starting value by at most $\delta\ell+8\beta\delta^2H$, by \eqref{eq:M} and the box. All corrections tend to zero with $\delta$ at fixed $w$, $R$ and $\epsilon$, so $|L|\le2\epsilon$ permanently once $\delta$ is small.
+\end{proof}
+
+\begin{lemma}[random orientations]\label{lem:random}
+Fix $q$ and $\ell$, let the orientations be independent and fair, and let $a$ be the value of $Q$ for a word of length one, which does not depend on its sign. If $a>0$, then for every $L(0)>0$ there are $c,\delta_1>0$ such that for $\delta\le\delta_1$ the lead is protected with probability at least $1-e^{-c/\delta^2}$.
+\end{lemma}
+
+\begin{proof}
+The pair interactions have mean zero, so a random word of length $k$ has $\mathbb E\,Q=ka$. Put $k=\lceil12\beta/(a\tanh(L(0)/4))\rceil$ and use windows of $k$ blocks. Let $M_j$ be the value of $M$ at the start of window $j$, and let $T$ be the first $j$ with $M_j\le\frac34L(0)$. Take $\delta\le L(0)/16$ and small enough for Lemma~\ref{lem:window}. Before $T$ we have $L\ge\frac34L(0)-4\delta\ge\frac12L(0)$ at window starts, hence $z_1\ge\tanh(L(0)/4)$. The word of the window is independent of the past, so
+\[
+\mathbb E[M_{j+1}-M_j\mid\text{past}]\ \ge\ \delta^2(z_1ka-9\beta)\ \ge\ 3\beta\delta^2 .
+\]
+Also $|M_{j+1}-M_j|\le K\delta^2$ with $K=\max|Q|+9\beta$, the maximum being over the finitely many words of length $k$. Hoeffding's lemma for a variable in an interval of length $2K\delta^2$ gives, for $\lambda>0$,
+\[
+\mathbb E\big[e^{-\lambda(M_{j+1}-M_j)}\mid\text{past}\big]\le\exp\big(-3\beta\lambda\delta^2+\tfrac12\lambda^2K^2\delta^4\big),
+\]
+which equals $1$ for $\lambda=6\beta/(K^2\delta^2)$. So $e^{-\lambda M_{\min(j,T)}}$ is a nonnegative supermartingale. On $\{T<\infty\}$ its final value is at least $e^{-3\lambda L(0)/4}$, and its initial value is $e^{-\lambda L(0)}$. Hence
+\[
+\Pr(T<\infty)\le e^{-\lambda L(0)/4}=\exp\Big(-\frac{3\beta L(0)}{2K^2}\cdot\frac1{\delta^2}\Big).
+\]
+On $\{T=\infty\}$ the increments are bounded and have conditional mean at least $3\beta\delta^2$. The strong law for martingales with bounded increments gives $\liminf M_j/j\ge3\beta\delta^2$ almost surely, so $L\to\infty$.
+\end{proof}
+
+The next statement is what the timing experiment in Section~\ref{sec:numerics} tests. A time scale $\delta^{-2}$ is generic for a drift of second order. The constants are specific to this model.
+
+\begin{proposition}[leading-order times]\label{prop:time}
+Let $w$ be a word of length $k$ with $\bar Q(w)>0$, let $\bar S=\bar Q(w)/k$, and let $0<L_0<L_1$. Start with prepared memory at $L(0)=L_0$ and repeat $w$ periodically. The first time $\tau_\delta$ at which $L=L_1$ satisfies
+\begin{equation}\label{eq:time}
+\lim_{\delta\to0}\delta^2\tau_\delta=\frac{4\ell}{\bar S}\,\ln\frac{\sinh(L_1/2)}{\sinh(L_0/2)} .
+\end{equation}
+\end{proposition}
+
+\begin{proof}
+Use windows of $R=\lceil\delta^{-1/2}\rceil$ repetitions. Then $u=2Rk\ell\delta\to0$, and Lemmas~\ref{lem:window} and~\ref{lem:repeat} give $\Delta M=\delta^2(z_1R\bar Q(w)+E)$ with $|E|\le J+9\beta$. Measured in the slow time $\delta^2\tau$, a window has length $2\delta^2Rk\ell\to0$, and the average slope of $M$ over it is $\frac{\bar S}{2\ell}\tanh\frac L2+O(1/R)$, with $L$ taken at its start. Since $|M-L|\le4\delta$, this is an Euler scheme for the equation in which $L$ has slope $\frac{\bar S}{2\ell}\tanh\frac L2$ in slow time, with vanishing step and error. The solution of that equation takes the stated time.
+\end{proof}
+
+\section{How the order enters}\label{sec:order}
+
+\begin{proposition}[quadratic form and symbol]\label{prop:form}
+For a word $s$ of length $k$, with $x=e^{-d\ell}$,
+\begin{equation}\label{eq:pairs}
+Q(s)=2q\Imag\Big\{k\Big[\frac{2\ell}{d^3}-\frac{(1-x)(3-x)}{d^4}\Big]-\frac{(1-x)^4}{d^4}\sum_{i<j}s_is_j\,x^{2(j-i-1)}\Big\}.
+\end{equation}
+Let $\nu_s$ be the measure $\frac1{2\pi k}\big|\sum_js_je^{ij\theta}\big|^2d\theta$ on $[-\pi,\pi]$. It is a probability measure because $s_j^2=1$. With $y=d\ell$,
+\begin{equation}\label{eq:symbol}
+Q(s)=k\int S\,d\nu_s,\qquad
+S(\theta)=2q\Imag\,\frac1{d^4}\Big\{2y+\sinh 2y-4\sinh y-\frac{4\sinh^4(y/2)\,\sinh 2y}{\sinh^2y+\sin^2(\theta/2)}\Big\}.
+\end{equation}
+The denominator does not vanish for real $\theta$. The same function is a folded spectrum. With $\omega_m=(\theta+2\pi m)/(2\ell)$ and $\hat p(\omega)=(1-e^{-i\ell\omega})^2/(i\omega)$,
+\begin{equation}\label{eq:folded}
+S(\theta)=\frac1\ell\sum_{m\in\mathbb Z}K(\omega_m)\,|\hat p(\omega_m)|^2,
+\end{equation}
+\begin{equation}\label{eq:kernel}
+K(\omega)=\frac{P\,(3+\omega^2-P)}{N\,\big[(1+\omega^2-P)^2+4P\big]} .
+\end{equation}
+\end{proposition}
+The proof is in Appendix~\ref{app:form}. Order enters only through an interaction between pairs of blocks that decays exponentially with their distance. For a periodic word of period $k$, averaging \eqref{eq:symbol} over the points $\theta_r=2\pi r/k$ gives
+\begin{equation}\label{eq:periodic}
+\frac{\bar Q(w)}k=\sum_{r=0}^{k-1}S(\theta_r)\,\frac{|\hat w_r|^2}{k^2},\qquad\hat w_r=\sum_{j=0}^{k-1}w_je^{-ij\theta_r}.
+\end{equation}
+Three cases are especially simple. Identical orientations give $S(0)$. The alternating word $(+,-)$ gives $S(\pi)$. The word $(+,-,-,+)$ has $\hat w_0=\hat w_2=0$ and gives exactly $S(\pi/2)$.
+
+\begin{proof}[Proof of Theorem~\ref{thm:A}]
+Let $P\le3$. Then $K\ge0$, and $K(\omega)=0$ only if $P=3$ and $\omega=0$. The factor $\hat p(\omega)$ vanishes only when $\ell\omega$ is a multiple of $2\pi$, including $\omega=0$. Since $\ell\omega_m=\theta/2+\pi m$, two neighbouring values of $m$ cannot both give zeros of $\hat p$. Hence $S(\theta)>0$ for every $\theta$. As $S$ is continuous, $\Smin=\min_\theta S>0$, so $Q\ge k\Smin$ for every word, and Lemma~\ref{lem:outcome}(i) applies with $c=\Smin$.
+
+Let $P>3$. As $\ell\to\infty$, \eqref{eq:symbol} gives $S(\theta)/(2\ell)\to2q\Imag d^{-3}=2P(3-P)/N^3<0$ uniformly in $\theta$, because the remaining terms in the braces stay bounded (Appendix~\ref{app:form}). So for long pulses every periodic word has $\bar Q<0$, and by Lemma~\ref{lem:outcome}(ii) it defeats the lead.
+\end{proof}
+
+\section{The short-block limit}\label{sec:short}
+
+For $w\ge0$ let
+\begin{equation}\label{eq:Phi}
+\Phi_N(w)=\frac{1-w}{(1-w)^2+4w/N}.
+\end{equation}
+
+\begin{lemma}[uniform limit of the symbol]\label{lem:short}
+For $P$ in a compact subset of $(0,\infty)$ there are $C,\ell_1>0$ such that for all $\ell\le\ell_1$ and all $\theta$
+\begin{equation}\label{eq:short}
+\Big|\frac{S(\theta)}{\ell^3}-\frac PN\Big[\frac43-\Phi_N\Big(\frac{\sin^2(\theta/2)}{N\ell^2}\Big)\Big]\Big|\le C\ell^2 .
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Put $W=\sin^2(\theta/2)/\ell^2\ge0$. The entire functions in \eqref{eq:symbol} satisfy $2y+\sinh2y-4\sinh y=\frac23y^3+O(y^5)$, $4\sinh^4(y/2)\sinh2y=\frac12y^5(1+O(y^2))$ and $\sinh^2y=y^2+O(y^4)$. With $y=d\ell$ the denominator is $\ell^2(d^2+W+O(\ell^2))$, and $|d^2+W|\ge|\Imag d^2|=2q$ for all $W\ge0$. Hence, uniformly in $W$,
+\[
+\frac S{\ell^3}=2q\Imag\Big[\frac2{3d}-\frac{d}{2(d^2+W)}\Big]+O(\ell^2).
+\]
+Here $\Imag(1/d)=q/N$. Since $d^2+W=W+1-P-2iq$, one finds
+\[
+\Imag\frac d{d^2+W}=\frac{q(N-W)}{(W+1-P)^2+4P},\qquad(W+1-P)^2+4P=(N-W)^2+4W .
+\]
+With $W=Nw$ this is $\frac qN\Phi_N(w)$.
+\end{proof}
+
+So for short blocks the question is how large the average of $\Phi_N$ can be over the spectrum of a sign sequence. We phrase this in continuous time. Let $\mathcal F$ be the set of functions $f$ that equal $\pm1$ on a bounded interval of some length $X$, with finitely many switches, and vanish outside. Let $\mu_f$ be the probability measure $\frac1{2\pi X}|\hat f(\omega)|^2d\omega$, and let
+\begin{equation}\label{eq:V}
+V(N)=\sup_{f\in\mathcal F}\int\Phi_N(\omega^2/N)\,d\mu_f(\omega),\qquad
+V_\ell(N)=\sup_{s}\int\Phi_N\Big(\frac{\sin^2(\theta/2)}{N\ell^2}\Big)d\nu_s(\theta),
+\end{equation}
+where the second supremum is over all finite words.
+
+\begin{lemma}[continuum limit]\label{lem:limit}
+$V_\ell(N)\to V(N)$ as $\ell\to0$, and $V$ is continuous on $(1,\infty)$.
+\end{lemma}
+The proof is in Appendix~\ref{app:limit}.
+
+\begin{proposition}[criterion]\label{prop:dichotomy}
+Let $P>0$ and $N=1+P$. If $V(N)<\frac43$, then conclusion (i) of Theorem~\ref{thm:B} holds at $P$. If $V(N)>\frac43$, then conclusion (ii) holds at $P$. Conclusion (iii) holds for every $P>0$.
+\end{proposition}
+
+\begin{proof}
+Let $V(N)<\frac43$. By Lemmas~\ref{lem:short} and~\ref{lem:limit}, for all small $\ell$ every word of length $k$ satisfies $Q\ge k\ell^3\frac PN\cdot\frac12\big(\frac43-V(N)\big)$. Lemma~\ref{lem:outcome}(i) applies.
+
+Let $V(N)>\frac43$. For all small $\ell$ there are a word $v$ of some length $k$ and a $c>0$ with $Q(v)\le-ck$. If $v_1,v_2$ are words and $\sigma=\pm1$, then the interaction between $v_1$ and $\sigma v_2$ in \eqref{eq:pairs} is proportional to $\sigma$, while $Q(\sigma v_2)=Q(v_2)$. For one choice of $\sigma$ the interaction is at most zero. Repeated doubling in this way gives words $w$ of length $k'=2^jk$ with $Q(w)\le-ck'$ for every $j$. Take $j$ with $ck'>J$. By Lemma~\ref{lem:repeat}, $\bar Q(w)\le Q(w)+J<0$. This $w$ depends on $P$ and $\ell$ only, and Lemma~\ref{lem:outcome}(ii) applies.
+
+For (iii), a word of length one has $Q=a=2q\Imag\big\{d^{-4}[2y-(1-x)(3-x)]\big\}$. Expansion gives $2y-(1-x)(3-x)=\frac23y^3-\frac12y^4+O(y^5)$. The $y^4$ term is real after division by $d^4$, so $a=\frac{4P}{3N}\ell^3+O(\ell^5)>0$ for small $\ell$. Lemma~\ref{lem:random} applies.
+\end{proof}
+
+\section{The threshold}\label{sec:threshold}
+
+\subsection{It is unique}
+
+\begin{lemma}[pointwise inequality]\label{lem:pointwise}
+Let $1<N\le30$, $w\ge0$ and $e=(1-w)^2+4w/N$. Then $\Phi_N(w)\,(3-w/e)<4$.
+\end{lemma}
+
+\begin{proof}
+Put $\xi=1-w\le1$ and $a=4/N\ge\frac2{15}$. Then $\Phi_N=\xi/e$ and $e=\xi^2+a(1-\xi)$. Multiplied by $e^2$, the claim is
+\[
+4e^2-3\xi e+\xi(1-\xi)>0 .
+\]
+
+\emph{Case $0\le\xi\le\frac{16}{25}$.} As a quadratic in $e$ the left side has discriminant $\xi(25\xi-16)\le0$, so it is nonnegative, and it can vanish only at $\xi=0$, $e=0$ or at $\xi=\frac{16}{25}$, $e=\frac38\xi=\frac6{25}$. Neither occurs, since $e=a>0$ at $\xi=0$ and $e\ge\xi^2=\frac{256}{625}>\frac6{25}$ at $\xi=\frac{16}{25}$.
+
+\emph{Case $\frac{16}{25}\le\xi\le1$.} Here $e\ge\xi^2\ge\frac38\xi$, and the left side increases in $e$ for $e\ge\frac38\xi$. It is at least its value at $e=\xi^2$, which is $\xi(4\xi^3-3\xi^2-\xi+1)$. The cubic is positive on $[0,1]$: its only critical point there is $\frac{3+\sqrt{21}}{12}\approx0.632$, where its value exceeds $0.17$, and it equals $1$ at both ends.
+
+\emph{Case $\xi=-y<0$.} Now $e=y^2+a(1+y)$ and the left side is $4e^2+3ye-y-y^2$, which increases with $a$. At $a=\frac2{15}$ it equals
+\[
+4y^4+\tfrac{61}{15}y^3+\tfrac{121}{225}y^2-\tfrac{103}{225}y+\tfrac{16}{225}.
+\]
+Drop $4y^4$ and use $y^3\ge0.0675\,y-0.00675$, which is the tangent at $y=0.15$ to a function convex for $y\ge0$. The remainder is at least $0.5377y^2-0.1834y+0.0436$, whose discriminant is negative.
+\end{proof}
+
+The restriction on $N$ is needed. Numerically the inequality fails for $N>33.6$.
+
+\begin{proposition}[uniqueness]\label{prop:unique}
+If $V(N_1)\ge\frac43$ and $N_1<N_2\le30$, then $V(N_2)>\frac43$.
+\end{proposition}
+
+\begin{proof}
+Put $\omega=\sqrt N\,\kappa$. The set $\mathcal M$ of all measures $\mu_f$, $f\in\mathcal F$, is invariant under dilations of $\omega$, because $\mathcal F$ is invariant under dilations of time. Hence $V(N)=\sup_{\mu\in\mathcal M}v_\mu$ with $v_\mu=\int\Phi_N(\kappa^2)\,d\mu(\kappa)$, where now only the integrand depends on $N$. Fix $\mu$ and use $a=4/N$ as variable. With $w=\kappa^2$ we have $\partial_a\Phi_N=-w\Phi_N/e$. By Lemma~\ref{lem:pointwise}, $-w\Phi_N/e<4-3\Phi_N$. The difference of the two sides is continuous in $(w,a)$ and tends to $4$ as $w\to\infty$, so it is at least some $c>0$ for all $w\ge0$ and $a\in[a_2,a_1]$, where $a_i=4/N_i$. Therefore
+\[
+\frac{dv_\mu}{da}\le-3\Big(v_\mu-\frac43\Big)-c .
+\]
+Multiplying by $e^{3a}$ and integrating from $a_2$ to $a_1$ gives
+\[
+v_\mu(a_2)-\frac43\ \ge\ e^{3(a_1-a_2)}\Big(v_\mu(a_1)-\frac43\Big)+\frac c3\Big(e^{3(a_1-a_2)}-1\Big).
+\]
+Take the supremum over $\mu$. The first term on the right becomes nonnegative and the last is positive.
+\end{proof}
+
+\subsection{It lies above 21}
+
+\begin{lemma}[sign constraint]\label{lem:sign}
+Let $B(t)=1-2\cos t+\cos2t=2\cos t\,(\cos t-1)$. For every $f\in\mathcal F$ and every $T>0$, $\int B(T\omega)\,d\mu_f(\omega)\ge0$.
+\end{lemma}
+
+\begin{proof}
+By Parseval's identity,
+\[
+X\int B(T\omega)\,d\mu_f=\int_{\mathbb R}\big(f(t)-f(t+T)\big)\big(f(t+2T)-f(t+T)\big)dt .
+\]
+If $f(t+T)=\pm1$, neither factor has the same sign as $f(t+T)$, since $|f|\le1$, so the product is nonnegative. If $f(t+T)=0$, then $t+T$ lies outside the interval that carries $f$, so $t$ and $t+2T$ are not both inside it, and the product is zero.
+\end{proof}
+
+\begin{proposition}[lower bound]\label{prop:lower}
+$V(22)<\frac43$. Hence $V(N)<\frac43$ for all $N\in(1,22]$.
+\end{proposition}
+
+\begin{proof}
+Write $\Phi=\Phi_{22}$ and $\kappa=\omega/\sqrt{22}$. On $\kappa\ge0$ the function $\Phi(\kappa^2)$ increases up to $\kappa_0=(1-2/\sqrt{22})^{1/2}=0.7574\ldots$, where it equals $\frac{22}{4(\sqrt{22}-1)}=1.4903\ldots$, and then decreases as long as $\kappa\le1$. For $\kappa\ge1$ it is at most $0$. Let $T_0=\pi/(3\kappa_0)=1.3827\ldots$. By Lemma~\ref{lem:sign} and scaling, $\int\Phi\,d\mu\le\sup_\kappa\,[\Phi(\kappa^2)+0.33\,B(T_0\kappa)]$ for every $\mu\in\mathcal M$. The function $B(t)$ is at most $0$ on $[0,\frac\pi2]$, decreases on $[0,\frac\pi3]$ and increases on $[\frac\pi3,\frac\pi2]$, so on each of the first four ranges below its maximum is at an endpoint.
+
+\begin{center}
+\begin{tabular}{lccc}
+\toprule
+Range of $\kappa$ & $\Phi\le$ & $0.33\,B\le$ & Sum $\le$\\
+\midrule
+$[0,0.5]$ & $1.234$ & $0$ & $1.234$\\
+$[0.5,0.68]$ & $1.441$ & $-0.116$ & $1.325$\\
+$[0.68,0.83]$ & $1.4904$ & $-0.159$ & $1.332$\\
+$[0.83,1]$ & $1.402$ & $-0.100$ & $1.302$\\
+$[1,\infty)$ & $0$ & $1.32$ & $1.320$\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+All sums are below $1.3333$. The bound on $[0,1]$ has also been confirmed with rigorous interval arithmetic. The last claim follows from Proposition~\ref{prop:unique}: if $V(N_1)\ge\frac43$ for some $N_1<22$, then $V(22)>\frac43$.
+\end{proof}
+
+Without the sign constraint one only has $V\le\max\Phi_N=\frac N{4(\sqrt N-1)}$ for $N>4$, which is below $\frac43$ exactly when $N<16$. That is the purely spectral bound $P<15$.
+
+\subsection{It lies below 29}
+
+\begin{proposition}[upper bound]\label{prop:upper}
+$V(N)>\frac43$ for every $N\ge30$.
+\end{proposition}
+
+\begin{proof}
+Let $f$ be a square wave with half-period $T$, cut off after many periods. In the limit of many periods its autocorrelation $C$ is the triangle wave with $C(t)=1-2t/T$ on $[0,T]$. As $\Phi_N(\omega^2/N)=\frac Nq\Imag\int_0^\infty e^{-dt}\cos\omega t\,dt$, the average of $\Phi_N$ tends to
+\[
+\frac Nq\Imag\int_0^\infty e^{-dt}C(t)\,dt=\frac Nq\Imag\Big[\frac1d-\frac2{d^2T}\tanh\frac{dT}2\Big].
+\]
+With $\alpha=qT$ and $\tanh\frac{T-i\alpha}2=\frac{\sinh T-i\sin\alpha}{\cosh T+\cos\alpha}$, this exceeds $\frac43$ exactly when
+\begin{equation}\label{eq:square}
+\Psi(P,\alpha)=N\alpha(\cosh T+\cos\alpha)+12q\sinh T+6(P-1)\sin\alpha<0,\qquad T=\frac\alpha q .
+\end{equation}
+Take $\alpha=3.86$. At $P=29$ this gives $\Psi=-0.5229\ldots$ (the three terms are $59.66$, $50.39$ and $-110.58$, rounded). For fixed $\alpha$ and $T=\alpha/\sqrt P$, the power series of $\cosh$ and $\sinh$ show that $N\alpha(\cosh T-1)$ and $12q\sinh T$ do not increase with $P$. The rest of $\Psi$ is a constant plus $P\,[\alpha(1+\cos\alpha)+6\sin\alpha]=-2.995\ldots P$. So $\Psi<0$ for all $P\ge29$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:B}]
+By Propositions~\ref{prop:lower} and~\ref{prop:upper} and continuity of $V$, there is an $N_*\in(22,30)$ with $V(N_*)=\frac43$. By Proposition~\ref{prop:unique}, $V<\frac43$ on $(1,N_*)$ and $V>\frac43$ on $(N_*,30]$, and Proposition~\ref{prop:upper} covers $N\ge30$. Put $P_*=N_*-1$ and apply Proposition~\ref{prop:dichotomy}.
+\end{proof}
+
+\subsection{The square-wave candidate}
+Minimizing $\Psi$ over $\alpha$ numerically, square waves first succeed at
+\begin{equation}\label{eq:candidate}
+P_{\mathrm{sq}}\approx28.8338,\qquad T\approx0.7207\ \text{memory times.}
+\end{equation}
+Since a square wave is one admissible signal, $P_*\le P_{\mathrm{sq}}$, and interval arithmetic confirms $P_*<28.834$. \emph{Whether $P_*=P_{\mathrm{sq}}$ is open.} Searches over signals with up to eight switches per period, in the numerical audit described in Section~\ref{sec:provenance}, found nothing better than square waves. A finite search cannot establish optimality, and we do not claim it.
+
+\section{Fixed pulse duration}\label{sec:fixed}
+
+At fixed $\ell$ the relevant object is the symbol $S$ itself. Two tests are available. If $\Smin>0$, every order protects the lead by Lemma~\ref{lem:outcome}(i). If some periodic word has $\bar Q<0$, that word defeats it by Lemma~\ref{lem:outcome}(ii). If neither is known, these tests leave the question undecided. In particular $\Smin<0$ alone does not produce a defeating word, because in general no sign sequence has its whole spectrum at the minimizing angle.
+
+\textbf{Positivity without a grid.} Put $\sigma=\sin^2(\theta/2)\in[0,1]$, $D=\sinh^2y$, $A=2q\Imag[(2y+\sinh2y-4\sinh y)/d^4]$ and $G=8q\sinh^4(y/2)\sinh(2y)/d^4$. By \eqref{eq:symbol},
+\begin{equation}\label{eq:quadratic}
+|D+\sigma|^2\,S=A\sigma^2+\big(2A\Real D-\Imag G\big)\sigma+A|D|^2-\Imag(G\bar D).
+\end{equation}
+So $S>0$ for all $\theta$ if and only if a quadratic polynomial with three explicit coefficients is positive on $[0,1]$. This is decided by its values at $0$ and $1$ and by its vertex or discriminant.
+
+\begin{proof}[Proof of Proposition~\ref{prop:fixed}]
+For $P\le3$ part (a) is Theorem~\ref{thm:A}. For the ranges $[1,23.5]$ and $[39.1,64.7]$ the interval of $P$ was divided into finitely many subintervals, and on each of them positivity of \eqref{eq:quadratic} on $[0,1]$ was verified in ball arithmetic, which encloses all rounding errors. This needed $3793$ and $5526$ subintervals. For (b), $S(\pi/2)<0$ was verified in the same way on $3302$ subintervals of $[24.5,29.1]$. For (c) and the last statement, the enclosures are $S(\pi)=-0.000588\ldots$ at $(P,\ell)=(65,0.2)$ and $S(\pi)=-0.00943\ldots$ at $(20,0.39)$. The conclusions follow from Lemma~\ref{lem:outcome} and the three special cases after \eqref{eq:periodic}.
+\end{proof}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.92\textwidth]{fig3_recovery}
+\caption{Loss and recovery of the all-order guarantee at pulse duration $\ell=0.2$. Shaded and hatched regions are the ranges in Proposition~\ref{prop:fixed}. The solid curve is $\Smin$. The dashed curve is a floating-point search over all periodic words of period at most $14$. It is evidence, not proof.}
+\label{fig:recovery}
+\end{figure}
+
+Table~\ref{tab:status} separates what is proved from what is only observed. The values at $P=25$ and $P=28$ are $S(\pi/2)=-6.482\cdot10^{-5}$ and $-7.993\cdot10^{-5}$. They are small compared with $S(0)\approx2.9\cdot10^{-3}$ for identical orientations, so the defeat is about forty times slower than the reinforcement.
+
+\begin{table}[t]
+\centering
+\begin{tabular}{llll}
+\toprule
+$\ell$ & $P$ & Conclusion for weak pulses & Status\\
+\midrule
+$0.2$ & $25$, $28$ & $(+,-,-,+)$ defeats & proved (enclosure of $S$)\\
+$0.2$ & $30$ to $39$ & no defeating word of period $\le14$ found & search only\\
+$0.2$ & $40$, $45$, $50$ & every order protects & proved (quadratic in $\sigma$)\\
+$0.2$ & $65$ & $(+,-)$ defeats & proved (enclosure of $S$)\\
+$0.39$ & $20$ & $(+,-)$ defeats & proved (enclosure of $S$)\\
+\bottomrule
+\end{tabular}
+\caption{Fixed pulse duration. ``Proved'' means proved for sufficiently small amplitude, with interval arithmetic for the sign of $S$.}
+\label{tab:status}
+\end{table}
+
+\section{Direct integration}\label{sec:numerics}
+
+This section does not enter any proof. It integrates \eqref{eq:model} itself, with a fixed-step fourth-order Runge--Kutta scheme whose steps end exactly at every switch, and compares with the theory. The spin is never renormalized. On a short run the results agree with an adaptive eighth-order integrator to $7\cdot10^{-12}$ in $L$.
+
+\textbf{Timing.} For $q=\ell=1$, identical and alternating orientations have
+\begin{equation}\label{eq:unit}
+S(0)=1-\frac{2\sin1}{\cosh1+\cos1}=0.19221,\qquad S(\pi)=1-\frac{\sin2}{\cosh2+\cos2}=0.72825 .
+\end{equation}
+Both protect the lead, by Theorem~\ref{thm:A}. By \eqref{eq:time} the time from $60/40$ to $99/1$, multiplied by $\delta^2$, tends to $66.25$ and $17.48$, with ratio $S(\pi)/S(0)=3.7889$. Table~\ref{tab:timing} and Figure~\ref{fig:timing} show the measured times. The deviation is nearly proportional to $\delta$. The prediction concerns the limit, so a deviation at one amplitude would not contradict it. The amplitude for which \eqref{eq:delta0} \emph{guarantees} the outcome here is only about $1.2\cdot10^{-5}$. All amplitudes in the table are far above it, and the agreement there is an observation.
+
+\begin{table}[t]
+\centering
+\begin{tabular}{lrrrrrr}
+\toprule
+ & \multicolumn{2}{c}{identical} & \multicolumn{2}{c}{alternating} & & step\\
+$\delta$ & time${}\times\delta^2$ & error & time${}\times\delta^2$ & error & ratio & change\\
+\midrule
+\input{generated/timing_table}
+\end{tabular}
+\caption{Time from $60/40$ to $99/1$ at $q=\ell=1$ with $100$ steps per pulse. ``Error'' is relative to the leading-order theory. ``Step change'' is the larger relative change of the two times between $50$ and $100$ steps per pulse.}
+\label{tab:timing}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.92\textwidth]{fig2_timing}
+\caption{Timing at $q=\ell=1$. Markers are direct integrations, lines are the limits \eqref{eq:time}.}
+\label{fig:timing}
+\end{figure}
+
+\textbf{Drift at fixed pulse duration.} Table~\ref{tab:drift} compares the measured growth rate of $L$ near $L=1$ with $\frac{\delta^2\bar S}{2\ell}\tanh\frac L2$. The ratio tends to one as $\delta$ decreases, including the negative cases.
+
+\begin{table}[t]
+\centering
+\begin{tabular}{lllrrrr}
+\toprule
+ & & & & \multicolumn{3}{c}{measured / predicted drift}\\
+$P$ & $\ell$ & repeated word & $\bar S$ & $\delta=0.04$ & $0.02$ & $0.01$\\
+\midrule
+\input{generated/drift_table}
+\end{tabular}
+\caption{Local drift from direct integration, measured over $400$ repetitions of the word after a transient of $100$. Negative $\bar S$ means that the word defeats the lead.}
+\label{tab:drift}
+\end{table}
+
+\textbf{Whole trajectories.} Figure~\ref{fig:trajectories} follows the two fields of Figure~\ref{fig:pulses} from $L(0)=1$ at $\delta=0.04$. At $P=25$ the lead falls to about $0.06$ in one case and passes $99/1$ in the other. At $P=40$ both fields protect it. These are single runs at one finite amplitude. They illustrate the theorems and are not covered by their explicit amplitude bounds.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.92\textwidth]{fig4_trajectories}
+\caption{Direct integration at $\ell=0.2$, $\delta=0.04$, $L(0)=1$, for the two fields of Figure~\ref{fig:pulses}. The time axis is logarithmic.}
+\label{fig:trajectories}
+\end{figure}
+
+\section{Limitations and open questions}\label{sec:limits}
+
+\textbf{Prepared memory is essential.} The theorems assume $m(0)=n(0)$. Take $q=\ell=1$, $\delta=0.05$, identical orientations and a $60/40$ lead. Tilting the initial memory by $0.5$ radians away from $+\hat z$, in the plane of $n$ and $\hat z$, gives $L=-0.06$ after $20$ blocks: the lead is reversed. Tilting it by the same angle towards $+\hat z$ gives $L=0.90$, and a prepared memory gives $0.43$. An unprepared memory changes $M(0)$ by an amount that does not vanish with $\delta$.
+
+\textbf{Shrinking leads.} $L(0)$ is fixed as $\delta\to0$. Inside a single block $L$ moves by an amount of order $\delta$, so a lead of that size can change sign at once, and nothing is claimed for it.
+
+\textbf{Finite amplitude.} The sufficient amplitudes are very small, and amplitudes of order one are not covered.
+
+\textbf{Open questions.}
+\begin{enumerate}
+\item Is $P_*=P_{\mathrm{sq}}$? This would follow if square waves were optimal in \eqref{eq:V} near the threshold.
+\item What happens at $P=P_*$?
+\item Find an explicit $\ell_0(P)$ in Theorem~\ref{thm:B}.
+\item Decide the couplings between the proved ranges at $\ell=0.2$, for instance $P=35$. Describe the set of protected couplings for general $\ell$.
+\end{enumerate}
+
+\section{Reproducibility, provenance and contributions}\label{sec:provenance}
+
+\textbf{Code and data.} The repository \href{https://github.com/MetzeVanDeus/memory-induced-polarization}{github.com/MetzeVanDeus/\allowbreak memory-induced-polarization} (tag \texttt{v1.0.0}, archived with this paper under \href{https://doi.org/10.5281/zenodo.25553139}{doi:10.5281/zenodo.25553139}) contains the code for every table, figure and certificate, the raw results, a pinned environment and tests. The paper and its figures are licensed under CC BY 4.0, the code under MIT, and the numerical data under CC0 1.0. The tests include a symbolic verification of Lemma~\ref{lem:frame} and comparisons of \eqref{eq:pairs}, \eqref{eq:symbol} and \eqref{eq:folded} with the definition \eqref{eq:Q}.
+
+\textbf{How this work was made.} Metehan Eşel is the author. The author initiated and directed the investigation and coordinated the research between separate AI sessions. The initial conception and the mathematics were developed in exchange between two AI research assistants, Claude Opus 5.6 (Anthropic) and Astra (OpenAI ChatGPT). They are neither authors nor scientific peer reviewers. Claude Opus 5.6 produced the derivations, proofs, code, figures and text of this paper. Astra provided independent mathematical derivations and iterative adversarial review of the drafts. Astra contributed the all-order theorem for $P\le3$, the idea of using the sign constraint beyond $P=15$, and an explicit failing order at $P=30$. A third AI system, Claude Opus 5.5 (Anthropic), had no part in the conception. It carried out a numerical audit of an earlier draft with its own code, and the prior-art search. The audit found the loss and recovery at fixed pulse duration, a gap in the order of quantifiers in part (ii) of Theorem~\ref{thm:B}, and overstated prose. All are corrected here.
+
+\textbf{What has not been done.} The audit had seen the theorem statements, so it was not blind. To our knowledge no human mathematician has refereed the proofs, and there has been no journal review. Agreement between AI systems is weaker evidence than independent human verification. Corrections and counterexamples are welcome.
+
+\appendix
+
+\section{Proof of the window estimate}\label{app:window}
+
+We prove Lemma~\ref{lem:window} by integrating \eqref{eq:M} over the window. Every term except $gb$ carries a factor $2q/|d|\le2$.
+
+\textbf{The term $gb$} integrates to zero over whole blocks.
+
+\textbf{The term $wF$} contributes at most $2\cdot2\delta^2\cdot\beta\delta\cdot H=4\beta u\delta^2$.
+
+\textbf{Linear response.} Let $e=h-\delta\eta$. Then $e'=-de-wF-izhF$. In the box $|wF|+|hF|\le2\beta\delta^3+2\beta\delta^2\le4\beta\delta^2$, and $|e|\le2\delta$ at the start, so $|e|\le2\delta e^{-t}+4\beta\delta^2$. Also $|\eta|\le1$, and
+\[
+hF-\delta^2\eta(f+iq\eta)=e\,\big[b+iq(h+\delta\eta)\big],
+\]
+which is at most $(1+3q)\delta|e|$. Integration over the window gives an error of at most $\delta^2(1+3q)(4+8\beta u)$, including the factor $2$.
+
+\textbf{Freezing $z$.} Next replace $z(t)$ by $z_1$ in front of $\delta^2\eta(f+iq\eta)$. The integral of $b$ from the start of the window is at most $\delta\ell$ in absolute value. By \eqref{eq:M}, with $g\le1$ and $|M-L|\le4\delta$ at both times,
+\[
+|z-z_1|\le\tfrac12|L-L_1|\le\Big(4+\frac\ell2\Big)\delta+\frac72\beta\delta^2H,
+\]
+where $L_1$ is the value of $L$ at the start and $2\beta\delta^2(1+\delta)\le\frac72\beta\delta^2$ because $2\delta^2\le1$. Since $|\eta(f+iq\eta)|\le1+q$, the error is at most $\delta^2(1+q)[u(8+\ell)+7\beta u^2]$.
+
+\textbf{The quadratic form.} Since $d+iq=1$, $\eta(f+iq\eta)=\eta(\eta'+\eta)=\frac12(\eta^2)'+\eta^2$. The boundary term $\frac12\eta(H)^2$ and the tail $\int_H^\infty\eta^2dt=\eta(H)^2/(2d)$ are each at most $\frac12$ in absolute value. Discarding the first and adding the second costs at most $2\delta^2$. What remains is
+\[
+-2q\,\delta^2z_1\Real\Big[\frac id\int_0^\infty\eta^2dt\Big]=\delta^2z_1Q .
+\]
+
+\textbf{Sum.} Using $1\le\beta$, $1+q\le\beta$ and $4(1+3q)+2=6\beta$, the total error is at most
+\[
+\delta^2\big[6\beta+u(12\beta^2+8\beta+\ell\beta)+7\beta^2u^2\big].
+\]
+This is at most $9\beta\delta^2$ if $u(12\beta+8+\ell)+7\beta u^2\le3$. The hypothesis $u(22\beta+\ell)\le3$ gives $u\le\frac3{22}<\frac27$, hence $7\beta u^2\le2\beta u$, and $12\beta+8+2\beta\le22\beta$. $\square$
+
+\section{Proof of the quadratic form}\label{app:form}
+
+We prove Proposition~\ref{prop:form}.
+
+\textbf{Pair sum.} For $f$ of bounded support, $\eta(t)=\int_{-\infty}^te^{-d(t-t')}f(t')dt'$ and Fubini's theorem give
+\begin{equation}\label{eq:fubini}
+\int\eta^2dt=\frac1{2d}\iint f(t)f(t')e^{-d|t-t'|}dt\,dt' .
+\end{equation}
+Within one block, each pulse with itself gives $2\big(\frac\ell d-\frac{1-x}{d^2}\big)$, and the two pulses with each other give $-2\big(\frac{1-x}d\big)^2$. The sum is $\frac{4\ell}d-\frac{2(1-x)(3-x)}{d^2}$. For blocks $i<j$ the double integral factorizes. The later block contributes $s_j\frac{(1-x)^2}d$, the earlier block $-s_i\frac{(1-x)^2}d$, and the gap $x^{2(j-i-1)}$. Counting both orders and inserting this into \eqref{eq:Q} gives \eqref{eq:pairs}.
+
+\textbf{Closed symbol.} Put $X=x^2=e^{-2y}$, so $|X|<1$. Since $\frac1k\sum_{j}s_js_{j+r}=\int\cos(r\theta)\,d\nu_s$, \eqref{eq:pairs} is $k\int S\,d\nu_s$ with
+\begin{equation}\label{eq:firstform}
+S(\theta)=2q\Imag\frac1{d^4}\Big\{2y-(1-x)(3-x)-(1-x)^4\,\frac{\cos\theta-X}{1-2X\cos\theta+X^2}\Big\}.
+\end{equation}
+Here $1-2X\cos\theta+X^2=(1-Xe^{i\theta})(1-Xe^{-i\theta})\ne0$. It equals $4X(\sinh^2y+\sin^2\frac\theta2)$, so the denominator in \eqref{eq:symbol} does not vanish. Further $(1-x)^4=16X\sinh^4\frac y2$ and $\cos\theta-X=\sinh2y-2(\sinh^2y+\sin^2\frac\theta2)$. The last term in \eqref{eq:firstform}, without its minus sign, is therefore
+\[
+\frac{4\sinh^4(y/2)\sinh2y}{\sinh^2y+\sin^2(\theta/2)}-8\sinh^4\frac y2 .
+\]
+Finally
+\[
+8\sinh^4\frac y2-(1-x)(3-x)=\cosh2y-e^{-2y}-4\cosh y+4e^{-y}=\sinh2y-4\sinh y ,
+\]
+which gives \eqref{eq:symbol}.
+
+\textbf{Long pulses.} In \eqref{eq:firstform}, $x$ and $X$ tend to zero as $\ell\to\infty$, so the braces are $2y+O(1)$ uniformly in $\theta$. This was used in the proof of Theorem~\ref{thm:A}.
+
+\textbf{Folded form.} By Parseval's identity, $\int\eta^2dt=\frac1{2\pi}\int\frac{|\hat f|^2}{d^2+\omega^2}d\omega$, because $f$ is real and $(d+i\omega)(d-i\omega)=d^2+\omega^2$. Now $|\hat f(\omega)|^2=|\hat p(\omega)|^2\,|\sum_js_je^{-2ij\ell\omega}|^2$. Folding the $\omega$ axis with period $\pi/\ell$ gives \eqref{eq:folded} with
+\[
+K(\omega)=q\Imag\frac1{d(d^2+\omega^2)}=\frac{q\Imag\big[(1+iq)(\omega^2+1-P+2iq)\big]}{N\,|d^2+\omega^2|^2}.
+\]
+The imaginary part is $q(3+\omega^2-P)$, which gives \eqref{eq:kernel}. $\square$
+
+\section{Proof of the continuum limit}\label{app:limit}
+
+We prove Lemma~\ref{lem:limit}. Let $N$ range over a compact subset of $(1,\infty)$. The denominator of $\Phi_N$ is bounded away from zero, so $\Phi_N(w)$ and $w\Phi_N'(w)$ are bounded and $\Phi_N(w)=O(1/(1+w))$, uniformly in $N$. Also $\Phi_N$ is Lipschitz in $N$ uniformly in $w$. Rescaling $\omega$ as in the proof of Proposition~\ref{prop:unique} makes the set of measures independent of $N$, so $V$ is continuous.
+
+\textbf{Words as step functions.} Let $f_s\in\mathcal F$ equal $s_j$ on $[2j\ell,2(j+1)\ell)$. Its measure $\mu_{f_s}$ is obtained from $\nu_s$ by distributing the mass at $\theta$ over the points $\omega_m=(\theta+2\pi m)/(2\ell)$ with weights $\sinc^2(\ell\omega_m)$, where $\sinc t=\sin t/t$. These weights sum to one. We compare
+\[
+\Phi_N\Big(\frac{\sin^2(\theta/2)}{N\ell^2}\Big)\quad\text{and}\quad\sum_m\sinc^2(\ell\omega_m)\,\Phi_N\Big(\frac{\omega_m^2}N\Big),\qquad|\theta|\le\pi .
+\]
+Let $|\theta|\le\sqrt\ell$. The weights with $m\ne0$ sum to $1-\sinc^2(\theta/2)=O(\ell)$. For $m=0$ the two arguments differ by a factor $\sinc^2(\theta/2)=1+O(\ell)$, and since $w\Phi_N'$ is bounded the values differ by $O(\ell)$. Let $|\theta|>\sqrt\ell$. Then all arguments are at least a constant times $1/\ell$, and both expressions are $O(\ell)$. So the two averages differ by $O(\ell)$, uniformly over all words.
+
+\textbf{Upper bound.} Since $f_s\in\mathcal F$, $V_\ell(N)\le V(N)+O(\ell)$.
+
+\textbf{Lower bound.} Fix $f\in\mathcal F$. Sampling $f$ on a grid of spacing $2\ell$ gives step functions of the form $f_s$ that converge to $f$ in $L^2$, since $f$ has finitely many switches. Then $|\hat f_s|^2\to|\hat f|^2$ in $L^1$, and since $\Phi_N$ is bounded the averages converge. Hence $\liminf_{\ell\to0}V_\ell(N)\ge\int\Phi_N(\omega^2/N)\,d\mu_f$ for every $f$, and therefore $\liminf_{\ell\to0}V_\ell(N)\ge V(N)$. $\square$
+
+\enlargethispage{\baselineskip}
+\small
+\bibliographystyle{unsrt}
+\bibliography{references}
+
+\end{document}

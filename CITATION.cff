@@ -1,0 +1,43 @@
+cff-version: 1.2.0
+message: "Unreviewed research preprint. Please cite the preprint. Its Zenodo record also archives this code and data."
+title: "Memory-Induced Polarization Under Balanced Forcing: code, data and paper source"
+type: software
+version: 1.0.0
+date-released: "2026-12-23"
+doi: 10.5281/zenodo.25553139
+repository-code: "https://github.com/MetzeVanDeus/memory-induced-polarization"
+license:
+  - CC-BY-4.0
+  - MIT
+  - CC0-1.0
+authors:
+  - family-names: Eşel
+    given-names: Metehan
+abstract: >-
+  Code, data and paper source for a study of a spin that precesses about an
+  exponentially fading memory of its own past and about a weak balanced pulse
+  field. Contains interval-arithmetic certificates, direct integration of the
+  equations of motion, tests, and a separate numerical audit. AI-assisted and
+  not peer reviewed.
+keywords:
+  - spin dynamics
+  - exponential memory
+  - coloured noise
+  - averaging
+  - sign sequences
+  - Toeplitz quadratic forms
+  - interval arithmetic
+preferred-citation:
+  type: generic
+  title: "Memory-Induced Polarization Under Balanced Forcing: Order dependence and a short-block threshold for a spin with exponential memory"
+  authors:
+    - family-names: Eşel
+      given-names: Metehan
+  year: 2026
+  month: 12
+  version: 1.0.0
+  publisher:
+    name: Zenodo
+  doi: 10.5281/zenodo.25553139
+  url: "https://doi.org/10.5281/zenodo.25553139"
+  notes: "Unreviewed research preprint, AI-assisted."
